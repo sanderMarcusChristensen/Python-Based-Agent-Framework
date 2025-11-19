@@ -1,0 +1,1 @@
+"Hello from your MCP workspace! This is where support knowledge can live." 

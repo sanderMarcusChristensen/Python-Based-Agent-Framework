@@ -1,6 +1,10 @@
 import logging
-
+from pathlib import Path
 from mcp.server.fastmcp import FastMCP
+
+# Path to the folder where this server.py file lives
+ROOT_DIR = Path(__file__).parent
+WORKSPACE_DIR = ROOT_DIR / "workspace"
 
 # Create an MCP server instance.
 # The name "support-assistant" is how agents/UIs will identify this server.
@@ -30,6 +34,42 @@ def ping(message: str = "") -> str:
         return f"pong: {message}"
     return "pong"
 
+
+
+@mcp.tool()
+def read_file(relative_path: str) -> str:
+    """
+    Read a text file from the workspace directory.
+
+    WHAT:
+    - The agent (or MCP dev tools) can call this tool with a *relative* path,
+      e.g. "example.txt" or "subfolder/file.txt".
+
+    WHY:
+    - This is a tiny step towards letting the AI read support-related files
+      (code, docs, theme templates) from a controlled directory.
+
+    SAFETY:
+    - Only files *inside* the WORKSPACE_DIR are allowed.
+    - Attempts to escape (e.g. "../../secret.txt") are blocked.
+    """
+    logging.info(f"read_file tool called with relative_path={relative_path!r}")
+
+    # Build the full path: workspace / relative_path
+    requested_path = (WORKSPACE_DIR / relative_path).resolve()
+
+    # Ensure the resolved path is still inside WORKSPACE_DIR
+    try:
+        requested_path.relative_to(WORKSPACE_DIR)
+    except ValueError:
+        # This means someone tried to escape the workspace folder
+        raise ValueError("Access outside of workspace directory is not allowed.")
+
+    if not requested_path.exists():
+        raise FileNotFoundError(f"File not found: {relative_path}")
+
+    # Read file as UTF-8 text
+    return requested_path.read_text(encoding="utf-8")
 
 def main() -> None:
     """
