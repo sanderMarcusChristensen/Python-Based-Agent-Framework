@@ -1,10 +1,38 @@
-# ai-support-poc
+# Ai-Support-poc
 
-pip i - requirements.txt
-python -m venv venv 
-source venv/Scripts/activate
+### 1. Create & activate venv
 
-T1: mcp dev server.py
+``` 
+python3 -m venv venv
+source venv/bin/activate
+```
 
-T2: python server.py
+### 2. Install dependencies
+``` 
+pip install -r requirements.txt
+```
+
+### 3. Start MCP Inspector 
+
+``` 
+mcp dev server.py
+```
+
+### (Optional)
+
+``` 
+python server.py
+```
+
+
+### 4. Connect in Inspector
+	•	Transport: STDIO
+	•	Command: python
+	•	Arguments: server.py
+	•	Click Connect
+
+Tools available:
+	•	ping
+	•	read_file
+	•	list_files
 
