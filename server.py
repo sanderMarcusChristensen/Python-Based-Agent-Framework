@@ -34,7 +34,53 @@ def ping(message: str = "") -> str:
         return f"pong: {message}"
     return "pong"
 
+@mcp.tool()
+def list_files(relative_dir: str = "") -> list[dict]:
+    """
+    List files inside the workspace directory (optionally inside a subfolder).
 
+    WHAT:
+    - The agent (or MCP dev tools) can call this to explore the workspace.
+
+    PARAMS:
+    - relative_dir: optional subfolder inside workspace, e.g. "templates"
+
+    RETURNS:
+    - A list of dicts with:
+      - name: file or folder name
+      - size_bytes: file size in bytes
+      - is_dir: whether it's a directory
+    """
+    logging.info(f"list_files called with relative_dir={relative_dir!r}")
+
+    from pathlib import Path
+
+    # Resolve the target directory
+    target = (WORKSPACE_DIR / relative_dir).resolve()
+
+    # Safety: don't allow escaping workspace/
+    try:
+        target.relative_to(WORKSPACE_DIR)
+    except ValueError:
+        raise ValueError("Access outside of workspace directory is not allowed.")
+
+    if not target.exists():
+        raise FileNotFoundError(f"Directory not found: {relative_dir}")
+
+    if not target.is_dir():
+        raise NotADirectoryError(f"Not a directory: {relative_dir}")
+
+    results: list[dict] = []
+    for item in target.iterdir():
+        results.append(
+            {
+                "name": item.name,
+                "size_bytes": item.stat().st_size,
+                "is_dir": item.is_dir(),
+            }
+        )
+
+    return results
 
 @mcp.tool()
 def read_file(relative_path: str) -> str:

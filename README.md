@@ -36,3 +36,8 @@ Tools available:
 	•	read_file
 	•	list_files
 
+### Start the server 
+
+``` 
+npx @modelcontextprotocol/inspector --config mcp.json
+```
