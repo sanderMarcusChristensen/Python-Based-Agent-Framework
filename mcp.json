@@ -1,0 +1,10 @@
+{
+    "mcpServers": {
+      "support-assistant": {
+        "command": "python",
+        "args": ["server.py"],
+        "cwd": ".",
+        "type": "stdio"
+      }
+    }
+  }
