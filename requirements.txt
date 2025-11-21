@@ -1,2 +1,5 @@
 mcp[cli]
+mcp
+openai
 openai-agents
+python-dotenv
