@@ -46,7 +46,7 @@ async def main() -> None:
             mcp_servers=[mcp],
         )
 
-        # 👇 HER ER DEN VIGTIGE ÆNDRING
+        
         result = await Runner.run(
             agent,
             "Læs filen 'example.txt' fra workspace-mappen og skriv præcis, "
@@ -54,7 +54,7 @@ async def main() -> None:
         )
 
         print("\n===== RESULT =====\n")
-        print(result.final_output)  # 👈 se næste punkt
+        print(result.final_output)  
         print("\n===================\n")
 
 
