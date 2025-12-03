@@ -55,7 +55,7 @@ def list_files(relative_dir: str = "") -> list[dict]:
 
     from pathlib import Path
 
-    # Resolve the target directory
+    # Resolve  directory
     target = (WORKSPACE_DIR / relative_dir).resolve()
 
     # Safety: don't allow escaping workspace/
@@ -114,7 +114,7 @@ def read_file(relative_path: str) -> str:
     if not requested_path.exists():
         raise FileNotFoundError(f"File not found: {relative_path}")
 
-    # Read file as UTF-8 text
+    
     return requested_path.read_text(encoding="utf-8")
 
 def main() -> None:
