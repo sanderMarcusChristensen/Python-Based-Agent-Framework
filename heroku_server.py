@@ -12,7 +12,11 @@ WORKSPACE_DIR = ROOT_DIR / "workspace"
 WORKSPACE_DIR.mkdir(exist_ok=True)
 
 # Navnet er det, AgentKit/clients vil se
-mcp = FastMCP("dtails-support-mcp", json_response=True)
+mcp = FastMCP(
+    "dtails-support-mcp",
+    json_response=True,
+    allow_insecure=True, 
+)
 
 logging.basicConfig(level=logging.INFO)
 
