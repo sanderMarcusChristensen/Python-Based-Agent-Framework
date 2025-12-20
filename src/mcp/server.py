@@ -3,7 +3,7 @@ from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 
 # Path to the folder where this server.py file lives
-ROOT_DIR = Path(__file__).parent
+ROOT_DIR = Path(__file__).resolve().parents[2]
 WORKSPACE_DIR = ROOT_DIR / "workspace"
 
 # Create an MCP server instance.

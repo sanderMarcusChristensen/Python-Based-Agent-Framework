@@ -4,9 +4,7 @@ from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 
 # Root folder = der hvor denne fil ligger
-ROOT_DIR = Path(__file__).parent
-
-# Workspace-mappe til filer, som MCP må se
+ROOT_DIR = Path(__file__).resolve().parents[2]
 WORKSPACE_DIR = ROOT_DIR / "workspace"
 WORKSPACE_DIR.mkdir(exist_ok=True)
 

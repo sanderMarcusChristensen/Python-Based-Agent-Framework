@@ -1,5 +1,5 @@
 import logging
-from config import WORKSPACE_DIR, mcp, app  # app bruges af uvicorn
+from src.common.config import WORKSPACE_DIR, mcp, app
 
 logging.basicConfig(level=logging.INFO)
 
