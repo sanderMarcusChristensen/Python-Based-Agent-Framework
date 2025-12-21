@@ -73,10 +73,80 @@ The server is compatible with:
 	•	OpenAI AgentKit
 	•	Streamable HTTP MCP clients
 
+## Scripts (MCP session helper)
+his project includes a helper script to simplify MCP testing during development.
+
+scripts/mcp_session.sh
+
+This script will:
+	•	Create a new MCP session
+	•	Initialize the session
+	•	Export the following environment variables:
+	•	MCP_SESSION_ID
+	•	MCP_URL
+```
+chmod +x scripts/mcp_session.sh
+source scripts/mcp_session.sh
+```
+After running the script, your shell will have:
+```
+echo $MCP_SESSION_ID
+echo $MCP_URL
+```
+
+You can now call MCP tools directly without repeating initialization steps.
+
+```
+curl -s \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -H "Mcp-Session-Id: $MCP_SESSION_ID" \
+  -d '{
+    "jsonrpc":"2.0",
+    "id": 1,
+    "method":"tools/call",
+    "params":{
+      "name":"inspect_workspace_tree",
+      "arguments":{
+        "relative_dir":"",
+        "max_depth":3
+      }
+    }
+  }' \
+  "$MCP_URL"
+```
+
 ## Security
 	•	All file access is restricted to the workspace/ directory
 	•	Path traversal outside the workspace is blocked
 	•	HTTP transport uses explicit host and origin allow-lists
+
+
+## Automated tool testing (pytest)
+
+The project includes an automated test suite that validates all MCP tools end-to-end.
+#### Test file
+```
+tests/test_mcp_tools.py
+```
+What the tests verify:
+	•	MCP session creation works
+	•	initialize and notifications/initialized flow works
+	•	tools/list exposes all expected tools
+	•	Each tool can be called successfully
+	•	Tool responses have valid structure and content
+
+#### Running tests locally
+1. Start the MCP HTTP server in one terminal:
+```
+uvicorn src.api.heroku_server:app --port 8000
+```
+2. Then run tests in another terminal:
+```
+pytest -q
+```
+3. Expected output:
+" {amount} passed in X.XXs"
 
 ## Architecture rationale
 	•	One shared tool definition to avoid drift between environments
