@@ -9,7 +9,6 @@ The project supports:
 - HTTP / Streamable HTTP (Heroku, AgentKit)
 - One shared set of tools across all environments
 
----
 
 ## What does this MCP server do?
 
@@ -20,25 +19,71 @@ The MCP server exposes tools that allow AI agents to:
 - Search across code and theme files
 - Validate and debug tool calls
 
-All file access is strictly sandboxed to the `workspace/` directory.
+All file access is strictly sandboxed to the `workspace/` and `workspace/fixtures` directory.
+- `workspace/` = Exsampel from shopify and github (not on git)
+- `workspace/fixtures` = Fake shopify data on heruko for testing 
 
----
+
+## Architecture rationale
+
+- **Single source of truth for tools**  
+  All MCP tools are defined once and reused across local, AgentKit, and Heroku environments, preventing behavioral drift and duplicated logic.
+
+- **Strict separation of concerns**  
+  Transport (HTTP / STDIO), tool logic, and configuration are clearly separated, making the system easier to reason about, test, and secure.
+
+- **Workspace-based safety model**  
+  All file and repository access is constrained to the `workspace/` directory, enabling safe analysis of customer data without exposing the host filesystem.
+
+- **Environment-agnostic execution**  
+  The same MCP server and tools run unchanged in local development, automated tests, and production on Heroku.
+
+- **Extensible by design**  
+  New tools can be added by implementing a new tool module—no changes to server wiring or deployment setup are required.
 
 ## Project structure
 
 ```text
-src/
-├── api/
-│   ├── heroku_server.py      # HTTP server used in production (Heroku)
-│   └── openai_server.py      # HTTP server for local / AgentKit usage
-├── mcp/
-│   ├── server.py             # STDIO server for local development
-│   └── tools.py              # All MCP tools (single source of truth)
-├── common/
-│   └── config.py             # Shared config (workspace, security, app)
-workspace/
-├── github_code/              # GitHub repositories for analysis
-└── shopify_themes/           # Shopify themes for support/debug
+.
+├── Procfile                     # Heroku process definition
+├── README.md
+├── mcp.json                     # MCP server metadata / capabilities
+├── requirements.txt
+├── agents
+│   └── run_agent.py             # AgentKit runner (local / dev)
+├── docs
+│   └── new.drawio               # Architecture / flow diagrams
+├── scripts
+│   └── mcp_session.sh           # Helper script for MCP sessions
+├── src
+│   ├── api
+│   │   ├── heroku_server.py     # HTTP MCP server (production on Heroku)
+│   │   └── openai_server.py     # HTTP MCP server (local / AgentKit)
+│   ├── common
+│   │   └── config.py            # Shared configuration (workspace, limits)
+│   └── mcp
+│       ├── server.py            # MCP server (protocol + routing)
+│       └── tools
+│           ├── _common.py       # Shared tool helpers
+│           ├── file_read_tools.py
+│           ├── fs_tree_tools.py
+│           ├── search_tools.py
+│           ├── shopify_tools.py
+│           ├── test_mcp_tools.py
+│           └── test_tools.py
+└── workspace
+    ├── fixtures
+    │   └── shopify_themes
+    │       └── momkind           # Fake Shopify theme (test fixtures)
+    ├── github_code
+    │   ├── mayflower             # Sample GitHub repo snapshot
+    │   └── momkind
+    │       └── github
+    └── shopify_themes
+        ├── mayflower
+        │   └── theme             # Realistic theme mirror (non-prod)
+        └── momkind
+            └── theme
 ```
 
 ## Installation
