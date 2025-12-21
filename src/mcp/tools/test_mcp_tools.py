@@ -7,6 +7,10 @@ import pytest
 
 MCP_URL = os.getenv("MCP_URL", "http://127.0.0.1:8000/mcp")
 
+# IMPORTANT: dette er stier RELATIVE til workspace
+THEME_ROOT = os.getenv("TEST_THEME_ROOT", "fixtures/shopify_themes/momkind/theme")
+THEME_FILE = os.getenv("TEST_THEME_FILE", f"{THEME_ROOT}/layout/theme.liquid")
+
 logger = logging.getLogger("mcp-tests")
 
 
@@ -154,7 +158,7 @@ def test_read_workspace_file_excerpt(mcp_session_id):
         mcp_session_id,
         "read_workspace_file_excerpt",
         {
-            "relative_path": "shopify_themes/momkind/theme/layout/theme.liquid",
+            "relative_path": THEME_FILE,
             "start_line": 1,
             "end_line": 5,
         },
@@ -169,7 +173,7 @@ def test_get_file_metadata(mcp_session_id):
     data = _call(
         mcp_session_id,
         "get_file_metadata",
-        {"relative_path": "shopify_themes/momkind/theme/layout/theme.liquid"},
+        {"relative_path": THEME_FILE},
         req_id=6,
     )
     payload = json.loads(_tool_text(data))
@@ -184,7 +188,7 @@ def test_read_workspace_file_chunks(mcp_session_id):
         mcp_session_id,
         "read_workspace_file_chunks",
         {
-            "relative_path": "shopify_themes/momkind/theme/layout/theme.liquid",
+            "relative_path": THEME_FILE,
             "chunk_index": 0,
             "chunk_size_bytes": 2000,
         },
@@ -202,7 +206,7 @@ def test_search_workspace_text(mcp_session_id):
         "search_workspace_text",
         {
             "query": "content_for_header",
-            "relative_dir": "shopify_themes/momkind/theme",
+            "relative_dir": THEME_ROOT,
             "file_glob": "**/*.liquid",
             "max_results": 5,
             "context_lines": 1,
@@ -219,7 +223,7 @@ def test_find_workspace_paths(mcp_session_id):
         mcp_session_id,
         "find_workspace_paths",
         {
-            "relative_dir": "shopify_themes/momkind/theme",
+            "relative_dir": THEME_ROOT,
             "file_glob": "**/*.liquid",
             "max_results": 10,
             "include_dirs": False,
@@ -236,7 +240,7 @@ def test_list_repo_context(mcp_session_id):
         mcp_session_id,
         "list_repo_context",
         {
-            "relative_dir": "shopify_themes/momkind/theme",
+            "relative_dir": THEME_ROOT,
             "max_examples": 5,
         },
         req_id=10,

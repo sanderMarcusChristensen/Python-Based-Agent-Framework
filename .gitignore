@@ -27,5 +27,10 @@ __pycache__/
 *.pyc
 
 .mcp/
-workspace/*
+
+
+workspace/**
+
+!workspace/
+!workspace/fixtures/
 !workspace/fixtures/**
