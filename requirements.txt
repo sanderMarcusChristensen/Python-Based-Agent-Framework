@@ -5,3 +5,4 @@ openai-agents
 python-dotenv
 pytest
 uvicorn
+psycopg[binary]>=3.1
