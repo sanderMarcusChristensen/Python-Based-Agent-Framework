@@ -118,7 +118,7 @@ def register_db_info_tools(mcp, workspace_dir=None) -> None:
             },
             ensure_ascii=False,
             indent=2,
-        )
+        )   
     @mcp.tool()
     def db_verify_canary(
         query: str,
@@ -128,19 +128,6 @@ def register_db_info_tools(mcp, workspace_dir=None) -> None:
         path: Optional[str] = None,
         limit: int = 20,
     ) -> str:
-        """
-        Verify a canary by checking that DB content contains BOTH `query` and `expected`.
-
-        Typical usage:
-          query="CANARY_TOKEN"
-          expected="dtails-rocks123"
-
-        Optional:
-          - source: 'shopify' or 'github'
-          - account: store/repo name, e.g. 'momkind'
-          - path: exact path to lock verification to one file
-        """
-
         if not query:
             raise ValueError("query is required")
         if not expected:
@@ -150,26 +137,29 @@ def register_db_info_tools(mcp, workspace_dir=None) -> None:
 
         lim = max(1, min(int(limit or 20), 200))
 
-        params: Dict[str, Any] = {
-            "pattern_query": f"%{query}%",
-            "pattern_expected": f"%{expected}%",
-            "source": source,
-            "account": account,
-            "path": path,
-            "limit": lim,
-        }
+        where: List[str] = ["content ILIKE %s", "content ILIKE %s"]
+        params: List[Any] = [f"%{query}%", f"%{expected}%"]
 
-        sql = """
+        if source:
+            where.append("source = %s")
+            params.append(source)
+
+        if account:
+            where.append("account = %s")
+            params.append(account)
+
+        if path:
+            where.append("path = %s")
+            params.append(path)
+
+        sql = f"""
         SELECT source, account, path, content_hash, updated_at
         FROM documents
-        WHERE content ILIKE %(pattern_query)s
-          AND content ILIKE %(pattern_expected)s
-          AND (%(source)s IS NULL OR source = %(source)s)
-          AND (%(account)s IS NULL OR account = %(account)s)
-          AND (%(path)s IS NULL OR path = %(path)s)
+        WHERE {' AND '.join(where)}
         ORDER BY updated_at DESC
-        LIMIT %(limit)s;
+        LIMIT %s;
         """
+        params.append(lim)
 
         logger.info(
             "[db_verify_canary] query=%r expected=%r source=%r account=%r path=%r limit=%s",
@@ -193,11 +183,9 @@ def register_db_info_tools(mcp, workspace_dir=None) -> None:
                 }
             )
 
-        ok = len(matches) > 0
-
         return json.dumps(
             {
-                "ok": ok,
+                "ok": len(matches) > 0,
                 "query": query,
                 "expected": expected,
                 "filters": {"source": source, "account": account, "path": path},
