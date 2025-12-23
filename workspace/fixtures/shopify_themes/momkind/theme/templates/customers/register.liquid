@@ -1,0 +1,22 @@
+{%- comment -%}
+  Customer register (fixture)
+  CANARY_CUSTOMER=register-v1
+{%- endcomment -%}
+
+<h1>Opret konto</h1>
+
+{% form 'create_customer' %}
+  <label>Fornavn</label>
+  <input type="text" name="customer[first_name]" />
+
+  <label>Efternavn</label>
+  <input type="text" name="customer[last_name]" />
+
+  <label>Email</label>
+  <input type="email" name="customer[email]" autocomplete="email" />
+
+  <label>Password</label>
+  <input type="password" name="customer[password]" autocomplete="new-password" />
+
+  <button type="submit">Opret</button>
+{% endform %}

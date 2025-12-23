@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {
+        "show_vendor": true,
+        "canary_page": "CANARY_PAGE=product-json-v1"
+      }
+    }
+  },
+  "order": ["main"]
+}

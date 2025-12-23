@@ -1,0 +1,12 @@
+{%- comment -%}
+  SEO meta snippet (fixture)
+  CANARY: {{ canary }}
+{%- endcomment -%}
+
+<meta name="description" content="Fixture theme for testing MCP tools." />
+<meta property="og:site_name" content="{{ shop.name }}" />
+<meta property="og:title" content="{{ page_title }}" />
+
+{%- if canary -%}
+  <!-- {{ canary }} -->
+{%- endif -%}

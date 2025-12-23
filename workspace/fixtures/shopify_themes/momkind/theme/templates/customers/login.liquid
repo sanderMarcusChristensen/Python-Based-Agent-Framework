@@ -1,0 +1,18 @@
+{%- comment -%}
+  Customer login (fixture)
+  CANARY_CUSTOMER=login-v1
+{%- endcomment -%}
+
+<h1>Login</h1>
+
+{% form 'customer_login' %}
+  <label>Email</label>
+  <input type="email" name="customer[email]" autocomplete="email" />
+
+  <label>Password</label>
+  <input type="password" name="customer[password]" autocomplete="current-password" />
+
+  <button type="submit">Log ind</button>
+{% endform %}
+
+<p><a href="/account/register">Opret konto</a></p>

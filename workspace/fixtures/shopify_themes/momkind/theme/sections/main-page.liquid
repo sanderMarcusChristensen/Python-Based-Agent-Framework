@@ -1,0 +1,15 @@
+<section class="main-page">
+  {% render 'seo-meta', canary: 'CANARY_SEO=seo-meta-v1' %}
+
+  <h1>{{ section.settings.title }}</h1>
+
+  <div class="rte">
+    {{ page.content }}
+  </div>
+
+  <p data-canary="CANARY_SECTION=main-page-v1">
+    {{ section.settings.canary_page }}
+  </p>
+
+  {% render 'canary' %}
+</section>

@@ -1,0 +1,15 @@
+<section class="main-product">
+  {% render 'seo-meta', canary: 'CANARY_SEO=seo-meta-v1' %}
+
+  <h1>Produkt: {{ product.title }}</h1>
+
+  {% if section.settings.show_vendor %}
+    <p class="vendor">Vendor: {{ product.vendor }}</p>
+  {% endif %}
+
+  <p data-canary="CANARY_SECTION=main-product-v1">
+    {{ section.settings.canary_page }}
+  </p>
+
+  {% render 'canary' %}
+</section>

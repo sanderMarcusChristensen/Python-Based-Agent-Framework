@@ -3,13 +3,21 @@
   <head>
     <meta charset="utf-8">
     <title>{{ page_title }}</title>
+
     {{ content_for_header }}
+
+    {{ 'theme.css' | asset_url | stylesheet_tag }}
+    {{ 'theme.js' | asset_url | script_tag }}
+
+    {% render 'seo-meta', canary: 'CANARY_SEO=layout-head-v1' %}
   </head>
   <body>
     {% section 'header' %}
-    <main>
+
+    <main id="MainContent">
       {{ content_for_layout }}
     </main>
+
     {% section 'footer' %}
   </body>
 </html>

@@ -1,0 +1,14 @@
+{%- comment -%}
+  Customer account (fixture)
+  CANARY_CUSTOMER=account-v1
+{%- endcomment -%}
+
+<h1>Konto</h1>
+<p>Hej, {{ customer.first_name }}.</p>
+
+<ul>
+  <li>Email: {{ customer.email }}</li>
+  <li>Ordrer: {{ customer.orders_count }}</li>
+</ul>
+
+<a href="/account/logout">Log ud</a>

@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-index",
+      "settings": {
+        "headline": "Velkommen til Momkind (fixture)",
+        "canary_page": "CANARY_PAGE=index-json-v1"
+      }
+    }
+  },
+  "order": ["main"]
+}

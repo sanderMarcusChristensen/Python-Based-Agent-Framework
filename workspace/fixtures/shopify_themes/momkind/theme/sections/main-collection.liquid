@@ -1,0 +1,6 @@
+<section class="main-collection">
+  {% render 'seo-meta', canary: 'CANARY_SEO=collection-v1' %}
+  <h1>Collection: {{ collection.title }}</h1>
+  <p data-canary="CANARY_SECTION=main-collection-v1">{{ section.settings.canary_page }}</p>
+  {% render 'canary' %}
+</section>

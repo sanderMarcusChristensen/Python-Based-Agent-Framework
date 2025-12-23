@@ -1,0 +1,12 @@
+<section class="main-index">
+  {% render 'seo-meta', canary: 'CANARY_SEO=seo-meta-v1' %}
+
+  <h2>{{ section.settings.headline }}</h2>
+  <p>Dette er en OS 2.0 fixture-section til forsiden.</p>
+
+  <p data-canary="CANARY_SECTION=main-index-v1">
+    {{ section.settings.canary_page }}
+  </p>
+
+  {% render 'canary' %}
+</section>

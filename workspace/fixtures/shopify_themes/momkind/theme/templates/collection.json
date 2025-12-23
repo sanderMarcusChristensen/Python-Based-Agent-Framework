@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-collection",
+      "settings": {
+        "canary_page": "CANARY_PAGE=collection-json-v1"
+      }
+    }
+  },
+  "order": ["main"]
+}

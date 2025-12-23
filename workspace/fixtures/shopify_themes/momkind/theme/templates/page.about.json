@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "title": "Om Momkind (fixture)",
+        "canary_page": "CANARY_PAGE=about-json-v1"
+      }
+    }
+  },
+  "order": ["main"]
+}

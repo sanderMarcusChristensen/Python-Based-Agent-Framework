@@ -1,0 +1,6 @@
+/* Fixture theme CSS */
+/* CANARY_ASSET=theme-css-v1 */
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+}
