@@ -18,11 +18,7 @@ def db_url() -> str:
 
 
 def get_conn():
-    return psycopg.connect(
-        db_url(),
-        autocommit=True,
-        row_factory=dict_row,
-    )
+    return psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row)
 
 
 def make_snippet(content: str, needle: str, max_chars: int = DEFAULT_SNIPPET_CHARS) -> str:

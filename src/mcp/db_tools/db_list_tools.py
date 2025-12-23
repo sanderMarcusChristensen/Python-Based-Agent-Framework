@@ -1,8 +1,21 @@
-# src/mcp/db_tools/list_tools.py
+import os
 import json
-from typing import Optional
+import logging
+from typing import Any, Dict, List, Optional
 
-from ._db import get_conn, MAX_LIMIT
+import psycopg
+from psycopg.rows import dict_row
+
+logger = logging.getLogger(__name__)
+
+MAX_LIMIT = 200
+
+
+def _db_url() -> str:
+    url = os.getenv("DATABASE_URL")
+    if not url:
+        raise RuntimeError("DATABASE_URL is not set")
+    return url
 
 
 def register_db_list_tools(mcp, workspace_dir=None) -> None:
@@ -13,45 +26,70 @@ def register_db_list_tools(mcp, workspace_dir=None) -> None:
         path_prefix: Optional[str] = None,
         limit: int = 50,
     ) -> str:
+        """
+        List document paths from the `documents` table.
+
+        Optional filters:
+          - source: 'shopify' | 'github'
+          - account: store/repo name
+          - path_prefix: only paths starting with this prefix
+        """
         if source and source not in ("shopify", "github"):
             raise ValueError("source must be 'shopify' or 'github'")
 
-        limit = max(1, min(limit, MAX_LIMIT))
+        lim = max(1, min(int(limit or 50), MAX_LIMIT))
 
-        sql = """
-        SELECT source, account, path
+        where: List[str] = []
+        params: Dict[str, Any] = {"limit": lim}
+
+        # Only add filters when provided (avoids "unknown type" errors)
+        if source:
+            where.append("source = %(source)s")
+            params["source"] = source
+
+        if account:
+            where.append("account = %(account)s")
+            params["account"] = account
+
+        if path_prefix:
+            where.append("path LIKE %(path_prefix)s")
+            params["path_prefix"] = f"{path_prefix}%"
+
+        where_sql = f"WHERE {' AND '.join(where)}" if where else ""
+
+        sql = f"""
+        SELECT source, account, path, updated_at
         FROM documents
-        WHERE (%(source)s IS NULL OR source = %(source)s)
-          AND (%(account)s IS NULL OR account = %(account)s)
-          AND (%(path_prefix)s IS NULL OR path LIKE %(path_prefix)s)
-        ORDER BY path
-        LIMIT %(limit)s
+        {where_sql}
+        ORDER BY path ASC
+        LIMIT %(limit)s;
         """
 
-        params = {
-            "source": source,
-            "account": account,
-            "path_prefix": f"{path_prefix}%" if path_prefix else None,
-            "limit": limit,
-        }
+        logger.info(
+            "[db_list_paths] source=%r account=%r path_prefix=%r limit=%s",
+            source, account, path_prefix, lim
+        )
 
-        with get_conn() as conn:
+        with psycopg.connect(_db_url(), autocommit=True, row_factory=dict_row) as conn:
             with conn.cursor() as cur:
                 cur.execute(sql, params)
                 rows = cur.fetchall()
 
-        return json.dumps(
-            {
-                "count": len(rows),
-                "paths": [
-                    {
-                        "source": r["source"],
-                        "account": r["account"],
-                        "path": r["path"],
-                    }
-                    for r in rows
-                ],
-            },
-            ensure_ascii=False,
-            indent=2,
-        )
+        # Make output JSON-safe (dict + isoformat timestamps)
+        results: List[Dict[str, Any]] = []
+        for r in rows:
+            results.append(
+                {
+                    "source": r.get("source"),
+                    "account": r.get("account"),
+                    "path": r.get("path"),
+                    "updated_at": (r.get("updated_at").isoformat() if r.get("updated_at") else None),
+                }
+            )
+
+        payload = {
+            "filters": {"source": source, "account": account, "path_prefix": path_prefix},
+            "count": len(results),
+            "results": results,
+        }
+        return json.dumps(payload, ensure_ascii=False, indent=2)
