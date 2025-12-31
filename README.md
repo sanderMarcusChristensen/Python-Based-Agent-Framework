@@ -45,45 +45,58 @@ All file access is strictly sandboxed to the `workspace/` and `workspace/fixture
 
 ```text
 .
-├── Procfile                     # Heroku process definition
-├── README.md
-├── mcp.json                     # MCP server metadata / capabilities
-├── requirements.txt
+├── Procfile                     # Heroku process definition (entrypoint i prod)
+├── README.md                    # Projektbeskrivelse, setup og usage
+├── mcp.json                     # MCP server metadata og deklarerede capabilities
+├── requirements.txt             # Python dependencies
+│
 ├── agents
-│   └── run_agent.py             # AgentKit runner (local / dev)
+│   └── run_agent.py             # AgentKit runner (lokal udvikling / test)
+│
 ├── docs
-│   └── new.drawio               # Architecture / flow diagrams
+│   ├── dataflow.drawio          # Overordnet dataflow mellem agent, MCP og tools
+│   ├── domain_expansion.drawio  # Udvidelse af domæner (GitHub, Shopify, DB)
+│   └── use_case.drawio          # Use case-diagrammer for support-scenarier
+│
 ├── scripts
-│   └── mcp_session.sh           # Helper script for MCP sessions
+│   ├── mcp_session.sh           # Helper script til MCP session-håndtering
+│   └── seed_documents.py        # Seeder testdata/dokumenter til databasen
+│
 ├── src
+│   │
 │   ├── api
-│   │   ├── heroku_server.py     # HTTP MCP server (production on Heroku)
-│   │   └── openai_server.py     # HTTP MCP server (local / AgentKit)
+│   │   ├── heroku_server.py     # HTTP MCP server (production – Heroku)
+│   │   └── openai_server.py     # HTTP MCP server (lokal / AgentKit)
+│   │
 │   ├── common
-│   │   └── config.py            # Shared configuration (workspace, limits)
+│   │   └── config.py            # Fælles konfiguration (paths, limits, flags)
+│   │
 │   └── mcp
-│       ├── server.py            # MCP server (protocol + routing)
+│       ├── server.py            # MCP core: routing, protocol og tool-registrering
+│       │
+│       ├── db_tools             # MCP-tools rettet mod databaseadgang
+│       │   ├── _db.py           # Database connection og low-level helpers
+│       │   ├── db_info_tools.py # Metadata om databasen (accounts, sources)
+│       │   ├── db_list_tools.py # Listeværktøjer (repos, filer, accounts)
+│       │   ├── db_read_tools.py # Læsning af dokumenter og filer
+│       │   └── db_search_tools.py # Søgning i indekseret indhold
+│       │
 │       └── tools
-│           ├── _common.py       # Shared tool helpers
-│           ├── file_read_tools.py
-│           ├── fs_tree_tools.py
-│           ├── search_tools.py
-│           ├── shopify_tools.py
-│           ├── test_mcp_tools.py
-│           └── test_tools.py
+│           ├── _common.py       # Fælles hjælpefunktioner til MCP-tools
+│           ├── file_read_tools.py # Læsning af filer fra workspace
+│           ├── fs_tree_tools.py   # Fil- og mappestruktur 
+│           ├── search_tools.py    # Semantisk og tekstbaseret søgning
+│           ├── shopify_tools.py   # Shopify-specifikke analyseværktøjer
+│           ├── test_mcp_tools.py  # Testværktøjer til MCP-laget
+│           └── test_tools.py      # Generelle test tools
+│
 └── workspace
-    ├── fixtures
-    │   └── shopify_themes
-    │       └── momkind           # Fake Shopify theme (test fixtures)
-    ├── github_code
-    │   ├── mayflower             # Sample GitHub repo snapshot
-    │   └── momkind
-    │       └── github
-    └── shopify_themes
-        ├── mayflower
-        │   └── theme             # Realistic theme mirror (non-prod)
-        └── momkind
-            └── theme
+    └── fixtures
+        ├── github_code
+        │   └── momkind_app       # Snapshot af GitHub repo (testdata)
+        │
+        └── shopify_themes
+            └── momkind           # Shopify theme (fixtures til analyse, testdata)
 ```
 
 ## Installation
