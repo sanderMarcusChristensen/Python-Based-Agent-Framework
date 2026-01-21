@@ -31,7 +31,7 @@ mcp = FastMCP(
     json_response=True,     # respons / request skal være Json format 
     transport_security=make_transport_security(),   #Sikkerhed 
 )
-
+# MCP’en pakkes ind som en web-applikation
 try:
     app = mcp.streamable_http_app() # Prøv den nyeste version
 except AttributeError:
