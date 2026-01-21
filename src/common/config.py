@@ -15,9 +15,9 @@ def make_transport_security() -> TransportSecuritySettings:
     allowed_hosts = ["localhost", "localhost:*", "127.0.0.1", "127.0.0.1:*"]
     allowed_origins = ["http://localhost", "http://127.0.0.1"]
 
-    if PUBLIC_HOST:
-        allowed_hosts = [PUBLIC_HOST, f"{PUBLIC_HOST}:*"] + allowed_hosts
-        allowed_origins = [f"https://{PUBLIC_HOST}"] + allowed_origins
+    if PUBLIC_HOST: 
+        allowed_hosts = [PUBLIC_HOST, f"{PUBLIC_HOST}:*"] + allowed_hosts   # hvem må forbinde
+        allowed_origins = [f"https://{PUBLIC_HOST}"] + allowed_origins  # hvem må kalde serveren fra en browser
 
     return TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
@@ -25,14 +25,14 @@ def make_transport_security() -> TransportSecuritySettings:
         allowed_origins=allowed_origins,
     )
 
-
+# Opretter MCP-serveren og giver den et navn
 mcp = FastMCP(
-    "dtails-support-mcp",
-    json_response=True,
-    transport_security=make_transport_security(),
+    "dtails-support-mcp",   # Navn
+    json_response=True,     # respons / request skal være Json format 
+    transport_security=make_transport_security(),   #Sikkerhed 
 )
 
 try:
-    app = mcp.streamable_http_app()
+    app = mcp.streamable_http_app() # Prøv den nyeste version
 except AttributeError:
-    app = mcp.http_app()
+    app = mcp.http_app() # Prøv den ældre version
